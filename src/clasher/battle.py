@@ -108,9 +108,25 @@ class BattleState:
         self.time += dt
         self.tick += 1
         
-        # Update elixir modes
+        # At 2 minutes: Double elixir starts (always)
         if self.time >= 120.0 and not self.double_elixir:
             self.double_elixir = True
+        
+        # At 3 minutes: Check crown counts
+        # If tied -> continue to overtime (5 minutes)
+        # If not tied -> player with more crowns wins
+        if self.time >= 180.0 and not self.overtime:
+            player0_crowns = self.players[0].get_crown_count()
+            player1_crowns = self.players[1].get_crown_count()
+            if player0_crowns > player1_crowns:
+                self.game_over = True
+                self.winner = 0
+                return
+            elif player1_crowns > player0_crowns:
+                self.game_over = True
+                self.winner = 1
+                return
+            # If equal, continue to overtime at 5 minutes
         
         # Regenerate elixir
         base_regen = 2.8
@@ -802,31 +818,28 @@ class BattleState:
                 self.winner = 1 - i
                 return
         
-        # Check overtime conditions (5 minutes)
+        # Overtime at 5 minutes (only if game is still tied from 3-minute check)
         if self.time >= 300.0:
             if not self.overtime:
                 self.overtime = True
                 self.triple_elixir = True
             
-            # First tower destroyed wins in overtime
+            # In overtime: First crown advantage wins immediately
             player0_crowns = self.players[0].get_crown_count()
             player1_crowns = self.players[1].get_crown_count()
             
             if player0_crowns > player1_crowns:
                 self.game_over = True
                 self.winner = 0
+                return
             elif player1_crowns > player0_crowns:
                 self.game_over = True
                 self.winner = 1
+                return
             
-            # After 6 minutes, crown count determines winner
+            # After 6 minutes in overtime, it's a draw if still tied
             if self.time >= 360.0:
-                if player0_crowns > player1_crowns:
-                    self.winner = 0
-                elif player1_crowns > player0_crowns:
-                    self.winner = 1
-                else:
-                    self.winner = None  # Draw
+                self.winner = None  # Draw
                 self.game_over = True
     
     def _update_tower_hp(self) -> None:

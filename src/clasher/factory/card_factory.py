@@ -73,7 +73,7 @@ def _create_attack_behavior(entry: Dict[str, Any]) -> Optional[AttackBehavior]:
             self.has_projectile = has_projectile
 
         def maybe_attack(self, entity, dt_ms: int) -> None:
-            # Use existing entity attack logic
+            # Use existing entity attack 
             pass  # Attacks are handled by Troop/Building.update()
 
     has_projectile = bool(char_data.get("projectileData"))

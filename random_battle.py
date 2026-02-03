@@ -115,7 +115,7 @@ class RandomBattleSimulator(BattleVisualizer):
             player_name = "Blue" if player_id == 0 else "Red"
             card_type = card_stats.card_type if card_stats else "Unknown"
             print(f"💰 {player_name} auto-played {card_name} ({card_type}) at ({position.x:.1f}, {position.y:.1f}) - Cost: {card_stats.mana_cost}")
-
+ 
     def _draw_next_from_cycle(self, player_id: int) -> str:
         """Get next card in the player's fixed shuffled cycle."""
         cycle = self.player_cycles[player_id]

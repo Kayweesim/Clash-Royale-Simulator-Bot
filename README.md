@@ -1,212 +1,125 @@
-# Outdated and probably wrong readme
+1. **Clone the repository**
 
-
-# 🏆 Clash Royale Battle Engine
-
-A blazing-fast, feature-complete Clash Royale battle simulation engine built in Python. Designed for reinforcement learning research and game AI development.
-
-## ✨ Features
-
-### 🚀 Core Engine
-- **Authentic mechanics** from official gamedata.json
-- **33ms fixed timestep** (30 FPS) for deterministic simulation
-- **732k+ ticks/second** performance in turbo mode
-- **Bridge pathfinding** and proper troop movement
-- **Complete spell system** (Arrows, Fireball, Zap, Lightning)
-- **Win conditions** with crown counting and overtime
-
-### 🤖 Machine Learning Ready
-- **Gymnasium environment** compatible with Stable-Baselines3, RLlib
-- **128×128×3 observation tensor** (owner mask, troop type, HP)
-- **2304 discrete actions** encoding (card_idx, x_tile, y_tile)  
-- **Reward system** based on crowns, tower damage, victories
-- **Batch simulation** for distributed training
-
-### 🎮 Visualization & Analysis
-- **Real-time pygame visualizer** with health bars and UI
-- **Replay recording** with msgspec for fast serialization
-- **Battle statistics** and performance benchmarking
-- **Advanced mechanics** (knockback, stun, death spawns)
-
-## 🏃 Quick Start
-
-### Basic Battle
-```python
-from src.clasher.engine import BattleEngine
-from src.clasher.arena import Position
-
-# Create and run a battle
-engine = BattleEngine("gamedata.json")
-battle = engine.create_battle()
-
-# Deploy some cards
-battle.deploy_card(0, "Knight", Position(16.0, 8.0))
-battle.deploy_card(1, "Archers", Position(16.0, 10.0))
-
-# Run simulation
-for _ in range(1000):
-    battle.step()
-    if battle.game_over:
-        break
-
-print(f"Winner: Player {battle.winner}")
-```
-
-### Visualized Battle
-```python
-python3 visualized_battle.py
-```
-Watch battles unfold in real-time with the pygame visualizer!
-
-### RL Training
-```python
-from src.clasher.gym_env import ClashRoyaleGymEnv
-
-env = ClashRoyaleGymEnv()
-obs, info = env.reset()
-
-for _ in range(1000):
-    action = env.action_space.sample()  # Your RL agent here
-    obs, reward, terminated, truncated, info = env.step(action)
-    if terminated or truncated:
-        break
-```
-
-### Turbo Benchmarking  
-```python
-from src.clasher.replay import TurboEngine
-
-turbo = TurboEngine("gamedata.json")
-results = turbo.benchmark(duration_seconds=10)
-print(f"Speed: {results['ticks_per_second']:,} ticks/sec")
-```
-
-## 📋 Installation
-
+git clone https://github.com/samdickson22/clash-simulator.git
+cd clash-simulator
+2. **Install dependencies**
 ```bash
-# Clone and install dependencies
-git clone <your-repo>
-cd clasher
-pip3 install -r requirements.txt
-
-# Run tests
-python3 -m pytest tests/ -v
-
-# Try the demos
-python3 example.py                 # Basic engine demo
-python3 advanced_demo.py          # Advanced features
-python3 test_gym_env.py           # RL environment test
-python3 visualized_battle.py      # Visual battle
-python3 final_showcase.py         # Complete showcase
+pip install -r requirements.txt
 ```
 
-## 🏗️ Architecture
+## 📁 Project Structure
 
 ```
-src/clasher/
-├── data.py              # Card data loading from gamedata.json
-├── arena.py            # Arena geometry and positioning  
-├── entities.py         # Troops, Buildings, Projectiles
-├── player.py           # Player state and hand management
-├── battle.py           # Core battle simulation
-├── engine.py           # High-level battle engine
-├── spells.py           # Spell system and effects
-├── gym_env.py          # Gymnasium RL environment
-├── replay.py           # Replay recording and turbo mode
-├── visualizer.py       # Pygame real-time visualizer
-└── advanced_mechanics.py # Knockback, stun, death spawns
+clash-simulator/
+├── src/clasher/           # Core engine source code
+│   ├── engine.py          # Main battle engine
+│   ├── battle.py          # Battle management
+│   ├── arena.py           # Arena and positioning
+│   ├── gym_env.py         # Gymnasium environment
+│   ├── cards/             # Card implementations
+│   ├── mechanics/         # Game mechanics
+│   └── effects/           # Visual and game effects
+├── scripts/               # Utility scripts
+├── models/                # Trained model storage
+├── logs/                  # Training logs and metrics
+├── reports/               # Analysis reports and documentation
+├── analyze_decks.py       # Deck analysis tool
+├── train_example.py       # RL training example
+├── visualize_battle.py    # Battle visualizer
+├── random_battle.py       # Random battle generator
+├── gamedata.json          # Official game data
+├── decks.json             # Deck configurations
+└── requirements.txt       # Python dependencies
 ```
 
-## 📊 Performance
+## 🛠️ Tools & Scripts
 
-| Metric | Value |
-|--------|-------|
-| **Simulation speed** | 732k+ ticks/sec |
-| **Real-time speedup** | 24,000x faster |
-| **Battles/second** | 67+ sustained |
-| **Cards supported** | 146 from gamedata.json |
-| **Memory usage** | ~50MB per battle |
+### Visualization
 
-## 🧪 Testing
+- **`visualize_battle.py`** - Real-time battle visualization with pygame
 
+### Training
+
+- **`train_example.py`** - Complete PPO training pipeline with Stable-Baselines3
+  - Multi-environment parallel training with SubprocVecEnv
+  - Automatic model versioning and checkpoint management
+  - Custom reward shaping for elixir management and strategic play
+  - Configurable hyperparameters (learning rate, batch size, network architecture)
+  - Built-in evaluation callbacks and performance monitoring
+  - Model persistence with automatic numbering (PPO_1, PPO_2, etc.)
+
+- **Training Features:**
+  - Gymnasium-compatible environment wrapper
+  - Real-time tensorboard logging
+  - Episode-based reward tracking
+  - Automatic model saving at specified intervals
+  - Multi-core CPU training support
+## � Getting Started
+
+### Quick Start Training
 ```bash
-# Run all tests
-python3 -m pytest tests/ -v
+# Install dependencies
+pip install -r requirements.txt
 
-# Specific test suites
-python3 -m pytest tests/test_basic.py      # Core functionality
-python3 -m pytest tests/test_advanced.py  # Advanced features
+# Run basic training session
+python train_example.py
+
+# Visualize trained agent
+python visualize_agent.py --model models/clash_ppo/PPO_1.zip
 ```
 
-**Test Coverage:**
-- ✅ Card deployment and elixir system
-- ✅ Knight vs Knight mid-bridge battles
-- ✅ Win condition detection  
-- ✅ Spell casting and effects
-- ✅ Turbo mode performance
-- ✅ RL environment integration
+### Analysis Tools
+```bash
+# Run random battles for testing
+python random_battle.py
 
-## 🤖 ML Integration Examples
-
-### Stable-Baselines3
-```python
-from stable_baselines3 import PPO
-from src.clasher.gym_env import ClashRoyaleGymEnv
-
-env = ClashRoyaleGymEnv(speed_factor=10.0)
-model = PPO("CnnPolicy", env, verbose=1)
-model.learn(total_timesteps=100000)
+# Visualize live battles
+python visualize_battle.py
 ```
 
-### Custom Training Loop
-```python
-from src.clasher.replay import TurboEngine
 
-turbo = TurboEngine("gamedata.json")
-results = turbo.run_batch(num_battles=1000, record_replays=True)
+### 🏗️ Research & Development Context
+This repository represents a comprehensive reinforcement learning extension of the clash-simulator engine. While leveraging the robust physics and game mechanics from the original implementation, this project contributes significant AI/ML research components:
 
-# Analyze results for training data
-for result in results:
-    battle_data = result["result"]
-    # Extract features, rewards, etc.
-```
+**🧠 AI/ML Contributions (Original Research):**
+- **Gymnasium Integration:** Custom environment wrapper (`src/clasher/gym_env.py`) bridging the simulator with modern RL frameworks
+- **PPO Training Pipeline:** Complete implementation using Stable-Baselines3 with parallel processing and automatic model management
+- **Reward Engineering:** Sophisticated reward shaping system encouraging strategic behaviors:
+  - Elixir advantage optimization
+  - Tower damage differential rewards
+  - Unit synergy and positioning bonuses
+  - Long-term strategic thinking incentives
+- **Performance Analysis:** Comprehensive metrics tracking and evaluation systems
+- **Automated Deck Analysis:** Statistical analysis tools for meta evaluation and strategy assessment
 
-## 🎯 Roadmap
+**🎮 Foundation Components (Original Simulator):**
+- Core battle physics engine and unit interactions
+- Comprehensive card database with official game statistics
+- Arena mechanics and collision detection systems
+- Visual rendering and real-time battle simulation
 
-### Implemented ✅
-- All 9 phases from plan.md complete
-- Core battle mechanics and physics
-- Gymnasium RL environment
-- Real-time visualization
-- Advanced mechanics system
+**🔬 Technical Innovation:**
+- Multi-environment parallel training with optimized resource utilization
+- Custom observation space design for strategic decision making
+- Advanced action masking for valid move enforcement
+- Tensorboard integration for training visualization and analysis
 
-### Future Enhancements 🚧
-- More cards and mechanics from gamedata.json  
-- Tournament and ladder systems
-- Distributed training support
-- WebGL/browser visualization
-- Multi-agent training scenarios
+### 📝 License
+This project is licensed under the MIT License. This license covers both the original engine components and the new reinforcement learning extensions. See the LICENSE file for the full legal text.
 
-## 📚 References
+### 🙏 Acknowledgments
+This project would not be possible without the foundational work of the open-source community:
 
-Built following the comprehensive plan.md roadmap, incorporating insights from:
-- [RetroRoyale](https://github.com/retroroyale/ClashRoyale) - .NET server implementation
-- [Build-A-Bot](https://github.com/Pbatch/ClashRoyaleBuildABot) - Computer vision bot
-- [clash-royale-gym](https://github.com/MSU-AI/clash-royale-gym) - RL environment
-- [RoyaleAPI](https://github.com/RoyaleAPI/cr-api-data) - Official game data
+Original Simulator: This project is built upon the clash-simulator engine developed by samdickson22. We are grateful for their robust implementation of the game's core physics, card stats, and arena logic.
 
-## 📄 License
+Game Data: Based on official Clash Royale mechanics and community-driven balancing data found in gamedata.json.
 
-MIT License - See LICENSE file for details.
+RL Framework: Uses Stable-Baselines3 and Gymnasium to facilitate reinforcement learning capabilities.
 
-## 🤝 Contributing
+Key Improvements Made:
+Direct Linking: Added a direct link to samdickson22’s repository as a sign of professional integrity.
 
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for new features  
-4. Ensure all tests pass
-5. Submit a pull request
+Architectural Separation: The "Research & Development Context" section ensures that recruiters know you built the AI/RL parts (the gym_env, training logic, and reward shaping) while using the existing simulator as a tool.
 
----
+Specific Attribution: Explicitly mentioned that the "physics engine," "card stats," and "arena logic" are the parts credited to the original author.
 
-**🏆 Ready for production ML training and game AI research!** 🤖

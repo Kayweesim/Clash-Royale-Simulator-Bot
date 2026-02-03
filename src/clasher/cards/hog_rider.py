@@ -1,14 +1,12 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from ..card_types import Mechanic
 from ..mechanics.mechanic_base import BaseMechanic
-
-if TYPE_CHECKING:
-    from ..entities import Troop
 
 
 @dataclass
-class HogRiderJump(BaseMechanic):
+class HogRiderJump(Mechanic):
     """Mechanic that allows Hog Rider to jump over rivers"""
     jump_cooldown_ms: int = 2000  # Cooldown between jumps
     jump_distance: float = 2.0  # Distance jumped in tiles
@@ -20,10 +18,14 @@ class HogRiderJump(BaseMechanic):
     jump_start_pos = None
     jump_target_pos = None
 
-    def on_tick(self, entity, dt_ms: int) -> None:
+    def on_tick(self, entity: 'Troop', dt_ms: float) -> None:
+        from ..entities import Troop
         """Handle jumping logic"""
         if not isinstance(entity, Troop):
-            return
+            # Import here to avoid circular dependency
+            from ..entities import Troop
+            if not isinstance(entity, Troop):
+                return
 
         # Check if we're approaching the river (y=16)
         current_y = entity.position.y
